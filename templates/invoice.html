@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAX INVOICE – {{ invoice_number }}</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:    #111111;
+  --navy:   #1b2a4a;
+  --red:    #8b1a1a;
+  --gold:   #b8943a;
+  --muted:  #555550;
+  --border: #b0aaa0;
+  --bg:     #faf8f4;
+  --white:  #ffffff;
+  --font-body: 'DM Sans', Arial, sans-serif;
+  --font-serif: 'EB Garamond', Georgia, serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #ddd8cf;
+  padding: 30px 16px 60px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* ── Screen-only action bar ──────────────────── */
+.actions {
+  max-width: 900px;
+  margin: 0 auto 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.btn {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 10px 28px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--navy); color: #fff; border: none; box-shadow: 0 3px 12px rgba(27,42,74,.3); }
+.btn-outline  { background: #fff; color: var(--navy); border: 2px solid var(--navy); text-decoration: none; display: inline-block; }
+
+/* ── Invoice paper ───────────────────────────── */
+.invoice {
+  width: 900px;
+  max-width: 100%;
+  margin: 0 auto;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 4px 40px rgba(0,0,0,.18);
+  font-size: 12.5px;
+}
+
+/* All inner tables share these rules */
+table { width: 100%; border-collapse: collapse; }
+td, th { vertical-align: top; }
+
+/* ── TOP STRIP ── "TAX INVOICE" banner ─────── */
+.top-strip {
+  background: var(--navy);
+  color: #fff;
+  text-align: right;
+  padding: 6px 18px;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ── HEADER ── Logo | Company | (nothing) ───── */
+.hdr-table td { border: 1.5px solid var(--border); padding: 0; }
+
+.hdr-logo {
+  width: 160px;
+  height: 110px;
+  text-align: center;
+  vertical-align: middle;
+  padding: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.hdr-logo img { max-width: 140px; max-height: 95px; object-fit: contain; }
+
+.hdr-company { padding: 10px 16px; }
+.hdr-company .co-name {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.1;
+  margin-bottom: 5px;
+}
+.hdr-company .co-detail { font-size: 11.5px; color: var(--muted); line-height: 1.75; }
+.hdr-company .co-gstin  { font-size: 12px; font-weight: 600; margin-top: 3px; }
+.hdr-company .co-mob    { font-size: 11.5px; color: var(--muted); }
+
+/* ── META ROW ── Inv # / Date etc. | Vendor code ── */
+.meta-table td { border: 1.5px solid var(--border); padding: 8px 14px; }
+
+.meta-left { width: 60%; }
+.meta-right { width: 40%; text-align: center; }
+
+.meta-kv { display: flex; gap: 0; margin-bottom: 3px; font-size: 12px; line-height: 1.5; }
+.meta-kv .k { min-width: 130px; font-weight: 600; }
+.meta-kv .v { color: var(--muted); }
+
+.vendor-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+.vendor-code {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* ── PLACE OF SUPPLY strip ────────────────── */
+.pos-row td {
+  border: 1.5px solid var(--border);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.pos-row .pos-left { width: 60%; }
+.pos-row .pos-right { text-align: center; }
+
+/* ── BILL TO / SHIP TO ────────────────────── */
+.party-table td {
+  border: 1.5px solid var(--border);
+  padding: 10px 14px;
+  width: 50%;
+}
+.party-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #ddd;
+}
+.party-name {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.party-addr { font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+.party-gstin { font-size: 11.5px; font-weight: 600; margin-top: 5px; }
+
+/* ── ITEMS TABLE ─────────────────────────── */
+.items-table { border-left: 1.5px solid var(--border); border-right: 1.5px solid var(--border); }
+.items-table thead tr { background: var(--navy); }
+.items-table th {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 9px 8px;
+  border-right: 1px solid rgba(255,255,255,0.2);
+  text-align: center;
+}
+.items-table th:first-child { text-align: center; }
+.items-table th.l { text-align: left; padding-left: 10px; }
+.items-table td {
+  border-bottom: 1px solid #e0dbd4;
+  border-right: 1px solid #e0dbd4;
+  padding: 9px 8px;
+  font-size: 12px;
+  text-align: center;
+}
+.items-table td.l { text-align: left; padding-left: 10px; }
+.items-table td.r { text-align: right; padding-right: 10px; }
+.items-table th.r { text-align: right; padding-right: 10px; }
+
+.items-table tbody tr:nth-child(even) { background: var(--bg); }
+
+/* Minimum rows: add blank rows via Jinja in template */
+.blank-row td { color: transparent; user-select: none; }
+
+/* Totals row at bottom of items */
+.items-totals-row td {
+  border-top: 1.5px solid var(--border);
+  border-bottom: 1.5px solid var(--border);
+  font-weight: 600;
+  background: #f0ede6;
+  font-size: 12px;
+  padding: 8px;
+  text-align: right;
+}
+
+/* ── FOOTER ── Words+Bank | Summary ─────── */
+.footer-table td { border: 1.5px solid var(--border); padding: 14px 16px; vertical-align: top; }
+.footer-left  { width: 58%; }
+.footer-right { width: 42%; }
+
+.words-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.words-value {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+  padding: 7px 10px;
+  background: #f0ede6;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 4px 4px 0;
+  margin-bottom: 14px;
+}
+
+.bank-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.bank-grid { display: grid; grid-template-columns: 90px 1fr; gap: 2px 8px; font-size: 11.5px; }
+.bk { color: var(--muted); font-weight: 600; padding: 2px 0; }
+.bv { color: var(--ink); padding: 2px 0; }
+
+/* Summary table on the right */
+.summary-tbl { width: 100%; border-collapse: collapse; }
+.summary-tbl td { padding: 7px 4px; font-size: 12.5px; border-bottom: 1px solid #e8e3da; }
+.summary-tbl td:last-child { text-align: right; font-weight: 500; }
+.summary-tbl .grand td {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy);
+  border-top: 2px solid var(--navy);
+  border-bottom: none;
+  padding-top: 10px;
+}
+
+.sig-box { margin-top: 24px; text-align: center; }
+.sig-line { border-top: 1px solid var(--ink); width: 170px; margin: 0 auto 6px; padding-top: 0; height: 50px; }
+.sig-co { font-weight: 600; font-size: 12px; }
+.sig-lbl { color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+/* ── BOTTOM BAR ──────────────────────────── */
+.bottom-bar {
+  background: var(--bg);
+  border-top: 1.5px solid var(--border);
+  text-align: center;
+  padding: 7px;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+
+/* ── PRINT ───────────────────────────────── */
+@media print {
+  body { background: #fff; padding: 0; }
+  .actions { display: none !important; }
+  .invoice { box-shadow: none; border: none; width: 100%; max-width: 100%; }
+  @page { margin: 10mm; size: A4; }
+}
+</style>
+</head>
+<body>
+
+<div class="actions">
+  <a href="/" class="btn btn-outline">← New Invoice</a>
+  <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+</div>
+
+<div class="invoice">
+
+  <!-- TOP STRIP -->
+  <div class="top-strip">TAX INVOICE</div>
+
+  <!-- HEADER: Logo | Company Info -->
+  <table class="hdr-table">
+    <tr>
+      <td class="hdr-logo" style="width:160px;">
+        {% if logo_filename %}
+          <img src="{{ url_for('static', filename='uploads/' + logo_filename) }}" alt="Logo">
+        {% else %}
+          <em>LOGO</em>
+        {% endif %}
+      </td>
+      <td class="hdr-company">
+        <div class="co-name">{{ business_name }}</div>
+        <div class="co-detail">{{ business_address }}</div>
+        <div class="co-gstin">GSTIN : {{ business_gstin }}</div>
+        <div class="co-mob">Mob : {{ business_phone }}{% if business_email %} &nbsp;|&nbsp; E-Mail : {{ business_email }}{% endif %}</div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- META: Invoice details | Vendor code -->
+  <table class="meta-table">
+    <tr>
+      <td class="meta-left">
+        <div class="meta-kv"><span class="k">Invoice No</span><span class="v">: {{ invoice_number }}</span></div>
+        <div class="meta-kv"><span class="k">Invoice Date</span><span class="v">: {{ invoice_date }}</span></div>
+        <div class="meta-kv"><span class="k">Terms</span><span class="v">: {{ terms or 'Custom' }}</span></div>
+        <div class="meta-kv"><span class="k">Due Date</span><span class="v">: {{ due_date or 'Default' }}</span></div>
+        <div class="meta-kv"><span class="k">Delivery Challan</span><span class="v">: {{ delivery_challan or '—' }}</span></div>
+      </td>
+      <td class="meta-right">
+        {% if vendor_label or vendor_code %}
+          <div class="vendor-label">{{ vendor_label or 'Vendor Code' }}</div>
+          <div class="vendor-code">{{ vendor_code }}</div>
+        {% else %}
+          <div class="vendor-label" style="visibility:hidden;">—</div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <!-- PLACE OF SUPPLY -->
+  <table class="pos-row">
+    <tr>
+      <td class="pos-left"></td>
+      <td class="pos-right">Place Of Supply : {{ place_of_supply }}</td>
+    </tr>
+  </table>
+
+  <!-- BILL TO / SHIP TO -->
+  <table class="party-table">
+    <tr>
+      <td>
+        <div class="party-label">Bill To</div>
+        <div class="party-name">{{ customer_name }}</div>
+        <div class="party-addr">{{ customer_address | replace('\n','<br>') | safe }}</div>
+        {% if customer_gstin %}<div class="party-gstin">GSTIN {{ customer_gstin }}</div>{% endif %}
+      </td>
+      <td>
+        <div class="party-label">Ship To</div>
+        <div class="party-name">{{ ship_name or customer_name }}</div>
+        <div class="party-addr">{{ (ship_address or customer_address) | replace('\n','<br>') | safe }}</div>
+        {% if ship_gstin or customer_gstin %}
+          <div class="party-gstin">GSTIN {{ ship_gstin or customer_gstin }}</div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <!-- ITEMS TABLE -->
+  <table class="items-table">
+    <thead>
+      <tr>
+        <th style="width:4%">#</th>
+        <th class="l" style="width:26%">Description</th>
+        <th style="width:10%">HSN/SAC</th>
+        <th style="width:9%">Qty<br><small>Nos/Mtr</small></th>
+        <th class="r" style="width:7%">Rate<br>Rs.</th>
+        <th colspan="2" style="width:16%;text-align:center;">CGST</th>
+        <th colspan="2" style="width:16%;text-align:center;">SGST</th>
+        <th class="r" style="width:12%">Amount<br>Rs.</th>
+      </tr>
+      <tr style="background:#243660;">
+        <th></th><th></th><th></th><th></th><th></th>
+        <th style="width:8%;font-size:10px;">%</th>
+        <th class="r" style="width:8%;font-size:10px;">Amount</th>
+        <th style="width:8%;font-size:10px;">%</th>
+        <th class="r" style="width:8%;font-size:10px;">Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td style="text-align:center;">{{ loop.index }}</td>
+        <td class="l">
+          <strong>{{ p.description }}</strong>
+          {% if p.unit %}<br><small style="color:#888;">Unit: {{ p.unit }}</small>{% endif %}
+        </td>
+        <td style="text-align:center;">{{ p.hsn or '—' }}</td>
+        <td style="text-align:center;">{{ p.qty }}</td>
+        <td class="r">{{ "%.2f"|format(p.rate) }}</td>
+        <td style="text-align:center;">{{ p.cgst_percent }}</td>
+        <td class="r">{{ "%.2f"|format(p.cgst_amount) }}</td>
+        <td style="text-align:center;">{{ p.sgst_percent }}</td>
+        <td class="r">{{ "%.2f"|format(p.sgst_amount) }}</td>
+        <td class="r"><strong>{{ "%.2f"|format(p.amount) }}</strong></td>
+      </tr>
+      {% endfor %}
+
+      {# Blank rows to fill space (minimum 8 rows total) #}
+      {% set filled = products|length %}
+      {% for i in range([8 - filled, 0]|max) %}
+      <tr class="blank-row">
+        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+
+    <!-- Totals row -->
+    <tr class="items-totals-row">
+      <td colspan="5" style="text-align:right; border-right:1px solid var(--border);"></td>
+      <td style="text-align:right;">{{ "%.2f"|format(total_cgst) }}</td>
+      <td style="text-align:right;"></td>
+      <td style="text-align:right;">{{ "%.2f"|format(total_sgst) }}</td>
+      <td style="text-align:right;"></td>
+      <td style="text-align:right;">{{ "%.2f"|format(subtotal) }}</td>
+    </tr>
+  </table>
+
+  <!-- FOOTER: Amount words + Bank | Summary -->
+  <table class="footer-table">
+    <tr>
+      <td class="footer-left">
+        <div class="words-label">Total in Words (INR)</div>
+        <div class="words-value">{{ amount_words }}</div>
+
+        <div class="bank-title">Company's Bank Details</div>
+        <div class="bank-grid">
+          <span class="bk">Bank Name</span>  <span class="bv">: {{ bank_name or '—' }}</span>
+          <span class="bk">A/c No</span>     <span class="bv">: {{ account_number or '—' }}</span>
+          <span class="bk">Branch</span>     <span class="bv">: {{ branch or '—' }}</span>
+          <span class="bk">IFSC CODE</span>  <span class="bv">: {{ ifsc or '—' }}</span>
+          <span class="bk">PAN</span>        <span class="bv">: {{ pan or '—' }}</span>
+        </div>
+      </td>
+      <td class="footer-right">
+        <table class="summary-tbl">
+          <tr><td>Sub Total</td><td>{{ "%.2f"|format(subtotal) }}</td></tr>
+          <tr><td>CGST</td><td>{{ "%.2f"|format(total_cgst) }}</td></tr>
+          <tr><td>SGST</td><td>{{ "%.2f"|format(total_sgst) }}</td></tr>
+          {% if shipping_charges %}
+          <tr><td>Shipping Charges</td><td>{{ "%.2f"|format(shipping_charges) }}</td></tr>
+          {% endif %}
+          <tr><td>Rounding</td><td>{{ "%.2f"|format(rounding) }}</td></tr>
+          <tr class="grand"><td>Grand Total</td><td>{{ "%.2f"|format(grand_total) }}</td></tr>
+        </table>
+
+        <div class="sig-box">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-align:right;">for {{ business_name }}</div>
+          <div class="sig-line"></div>
+          <div class="sig-lbl">Authorised Signatory</div>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="bottom-bar">This is a Computer Generated Invoice</div>
+
+</div>
+</body>
+</html>

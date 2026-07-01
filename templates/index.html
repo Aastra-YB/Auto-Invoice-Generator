@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1c1c1c;
+  --navy: #1b2a4a;
+  --gold: #b8943a;
+  --gold-lt: #e8d08a;
+  --cream: #faf8f4;
+  --border: #d4cfc6;
+  --muted: #7a746c;
+  --surface: #ffffff;
+  --red: #8b1a1a;
+  --radius: 8px;
+  --shadow: 0 2px 20px rgba(0,0,0,0.08), 0 8px 40px rgba(0,0,0,0.05);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  background-image:
+    linear-gradient(135deg, rgba(184,148,58,0.04) 0%, transparent 50%),
+    linear-gradient(225deg, rgba(27,42,74,0.04) 0%, transparent 50%);
+  min-height: 100vh;
+  padding: 36px 20px 60px;
+  color: var(--ink);
+}
+
+header {
+  max-width: 960px;
+  margin: 0 auto 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--navy);
+}
+
+.hdr-left h1 {
+  font-family: 'EB Garamond', serif;
+  font-size: 2.4rem;
+  color: var(--navy);
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+.hdr-left p { color: var(--muted); font-size: 0.85rem; margin-top: 5px; font-weight: 300; }
+
+.hdr-badge {
+  background: var(--navy);
+  color: #fff;
+  font-family: 'EB Garamond', serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 6px 18px;
+  border-radius: 3px;
+}
+
+.container { max-width: 960px; margin: 0 auto; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  font-family: 'EB Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: 0.04em;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.span2 { grid-column: span 2; }
+.span3 { grid-column: span 3; }
+
+.field label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+input[type="text"], input[type="email"], input[type="number"],
+input[type="date"], textarea, select {
+  width: 100%;
+  padding: 9px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink);
+  background: var(--cream);
+  transition: border-color 0.18s, box-shadow 0.18s;
+  outline: none;
+  -webkit-appearance: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(27,42,74,0.1);
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  background: var(--cream);
+}
+.upload-zone:hover { border-color: var(--gold); background: rgba(184,148,58,0.04); }
+.upload-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.upload-zone .uz-icon { font-size: 1.8rem; display: block; margin-bottom: 5px; }
+.upload-zone p { color: var(--muted); font-size: 0.8rem; }
+#logo-preview { max-height: 80px; max-width: 160px; object-fit: contain; display: none; margin: 8px auto 0; }
+
+/* Two-column party section */
+.party-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.party-col h3 {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Items table */
+.items-wrap { overflow-x: auto; }
+.items-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+  font-size: 0.84rem;
+}
+.items-tbl thead tr { background: var(--navy); }
+.items-tbl th {
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 10px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.items-tbl th.r, .items-tbl td.r { text-align: right; }
+.items-tbl td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.items-tbl tbody tr:nth-child(even) { background: var(--cream); }
+.items-tbl input {
+  padding: 6px 8px;
+  font-size: 0.84rem;
+  border-radius: 4px;
+  min-width: 0;
+}
+.col-desc { width: 28%; }
+.col-hsn  { width: 12%; }
+.col-unit { width: 8%; }
+.col-qty  { width: 7%; }
+.col-rate { width: 9%; }
+.col-amt  { width: 10%; }
+.col-cgst { width: 8%; }
+.col-sgst { width: 8%; }
+.col-del  { width: 4%; }
+
+.del-btn {
+  background: none; border: none; color: #c0392b;
+  font-size: 1.1rem; cursor: pointer; padding: 4px 6px;
+  border-radius: 4px; line-height: 1; transition: background 0.15s;
+}
+.del-btn:hover { background: #ffeaea; }
+
+.add-row-btn {
+  margin-top: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none;
+  border: 1.5px dashed var(--gold);
+  color: var(--gold);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.84rem; font-weight: 600;
+  padding: 8px 16px; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s;
+}
+.add-row-btn:hover { background: rgba(184,148,58,0.08); }
+
+/* Tax / charges */
+.tax-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* Submit */
+.submit-area { text-align: center; padding: 10px 0 20px; }
+.submit-btn {
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  font-family: 'EB Garamond', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 15px 60px;
+  border-radius: 50px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 18px rgba(27,42,74,0.28);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(27,42,74,0.36); }
+
+@media (max-width: 680px) {
+  .g2,.g3,.g4,.party-grid,.tax-grid { grid-template-columns: 1fr; }
+  .span2,.span3 { grid-column: span 1; }
+  .card { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <h1>Invoice Generator</h1>
+    <p>Professional GST Tax Invoice for Indian businesses</p>
+  </div>
+  <div class="hdr-badge">Tax Invoice</div>
+</header>
+
+<div class="container">
+<form action="/invoice" method="POST" enctype="multipart/form-data">
+
+  <!-- BUSINESS DETAILS -->
+  <div class="card">
+    <div class="section-title">🏢 Your Business Details</div>
+    <div class="grid g2">
+      <div class="field span2" style="display:grid;grid-template-columns:160px 1fr;gap:20px;align-items:start;">
+        <div>
+          <label>Business Logo</label>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" name="logo" accept="image/*" id="logo-input">
+            <span class="uz-icon">🖼</span>
+            <p>Click to upload</p>
+            <img id="logo-preview">
+          </div>
+        </div>
+        <div class="grid g2" style="align-content:start;gap:14px;">
+          <div class="field span2">
+            <label>Business / Company Name *</label>
+            <input type="text" name="business_name" required placeholder="e.g. Vikat Enterprises">
+          </div>
+          <div class="field">
+            <label>GSTIN *</label>
+            <input type="text" name="business_gstin" placeholder="27AABCU9603R1ZX">
+          </div>
+          <div class="field">
+            <label>Mobile / Phone</label>
+            <input type="text" name="business_phone" placeholder="+91 86056 66746">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" name="business_email" placeholder="billing@company.com">
+          </div>
+        </div>
+      </div>
+      <div class="field span2">
+        <label>Full Business Address</label>
+        <textarea name="business_address" placeholder="Street, Area, City, State – PIN"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICE META -->
+  <div class="card">
+    <div class="section-title">📄 Invoice Details</div>
+    <div class="grid g3">
+      <div class="field">
+        <label>Invoice Number *</label>
+        <input type="text" name="invoice_number" value="{{ invoice_number }}" required>
+      </div>
+      <div class="field">
+        <label>Invoice Date *</label>
+        <input type="text" name="invoice_date" value="{{ today }}" placeholder="DD/MM/YYYY" required>
+      </div>
+      <div class="field">
+        <label>Place of Supply</label>
+        <input type="text" name="place_of_supply" value="Maharashtra (27)" placeholder="Maharashtra (27)">
+      </div>
+      <div class="field">
+        <label>Payment Terms</label>
+        <input type="text" name="terms" placeholder="e.g. Custom, Net 30">
+      </div>
+      <div class="field">
+        <label>Due Date</label>
+        <input type="text" name="due_date" placeholder="e.g. Default">
+      </div>
+      <div class="field">
+        <label>Delivery Challan / Note</label>
+        <input type="text" name="delivery_challan" placeholder="As per attached – May 26">
+      </div>
+      <div class="field">
+        <label>Vendor / Ref Label (optional)</label>
+        <input type="text" name="vendor_label" placeholder="e.g. Mahindra Vendor Code">
+      </div>
+      <div class="field">
+        <label>Vendor / Ref Code (optional)</label>
+        <input type="text" name="vendor_code" placeholder="DiV00359AA">
+      </div>
+    </div>
+  </div>
+
+  <!-- BILL TO / SHIP TO -->
+  <div class="card">
+    <div class="section-title">👤 Customer Details</div>
+    <div class="party-grid">
+      <div class="party-col">
+        <h3>Bill To</h3>
+        <div class="grid" style="gap:12px;">
+          <div class="field">
+            <label>Customer Name *</label>
+            <input type="text" name="customer_name" required placeholder="Mahindra & Mahindra">
+          </div>
+          <div class="field">
+            <label>Billing Address</label>
+            <textarea name="customer_address" placeholder="Street&#10;City, State&#10;Country"></textarea>
+          </div>
+          <div class="field">
+            <label>GSTIN</label>
+            <input type="text" name="customer_gstin" placeholder="27AAACM3025E1ZZ">
+          </div>
+        </div>
+      </div>
+      <div class="party-col">
+        <h3>Ship To <span style="font-weight:300;font-size:0.8em;">(if different)</span></h3>
+        <div class="grid" style="gap:12px;">
+          <div class="field">
+            <label>Shipping Name</label>
+            <input type="text" name="ship_name" placeholder="Same as Bill To">
+          </div>
+          <div class="field">
+            <label>Shipping Address</label>
+            <textarea name="ship_address" placeholder="Street&#10;City, State&#10;Country"></textarea>
+          </div>
+          <div class="field">
+            <label>GSTIN</label>
+            <input type="text" name="ship_gstin" placeholder="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINE ITEMS -->
+  <div class="card">
+    <div class="section-title">📦 Products / Services</div>
+    <div class="items-wrap">
+      <table class="items-tbl">
+        <thead>
+          <tr>
+            <th class="col-desc">Description</th>
+            <th class="col-hsn">HSN/SAC</th>
+            <th class="col-unit">Unit</th>
+            <th class="col-qty r">Qty</th>
+            <th class="col-rate r">Rate ₹</th>
+            <th class="col-amt r">Amount ₹</th>
+            <th class="col-cgst r">CGST %</th>
+            <th class="col-sgst r">SGST %</th>
+            <th class="col-del"></th>
+          </tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+    </div>
+    <button type="button" class="add-row-btn" onclick="addRow()">＋ Add Line Item</button>
+  </div>
+
+  <!-- TAX & CHARGES -->
+  <div class="card">
+    <div class="section-title">🧾 Tax Rates & Other Charges</div>
+    <div class="tax-grid">
+      <div class="field">
+        <label>CGST %</label>
+        <input type="number" name="cgst" id="cgst-rate" placeholder="2.5" min="0" max="100" step="0.01" value="0">
+      </div>
+      <div class="field">
+        <label>SGST %</label>
+        <input type="number" name="sgst" id="sgst-rate" placeholder="2.5" min="0" max="100" step="0.01" value="0">
+      </div>
+      <div class="field">
+        <label>Shipping Charges ₹</label>
+        <input type="number" name="shipping_charges" placeholder="0.00" min="0" step="0.01" value="0">
+      </div>
+      <div class="field">
+        <label>Rounding ₹</label>
+        <input type="number" name="rounding" placeholder="0.00" step="0.01" value="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- BANK DETAILS -->
+  <div class="card">
+    <div class="section-title">🏦 Bank & PAN Details</div>
+    <div class="grid g3">
+      <div class="field">
+        <label>Bank Name</label>
+        <input type="text" name="bank_name" placeholder="Nasik Merchants Co-op Bank Ltd.">
+      </div>
+      <div class="field">
+        <label>Account Number</label>
+        <input type="text" name="account_number" placeholder="06001100000117">
+      </div>
+      <div class="field">
+        <label>Branch</label>
+        <input type="text" name="branch" placeholder="Bhagur, Nashik">
+      </div>
+      <div class="field">
+        <label>IFSC Code</label>
+        <input type="text" name="ifsc" placeholder="NMCB 0000064">
+      </div>
+      <div class="field">
+        <label>PAN</label>
+        <input type="text" name="pan" placeholder="BQIPB9774M">
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-area">
+    <button type="submit" class="submit-btn">Generate Tax Invoice →</button>
+  </div>
+
+</form>
+</div>
+
+<script>
+let rowCount = 0;
+
+function addRow() {
+  const tbody = document.getElementById('items-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="col-desc"><input type="text" name="description[]" placeholder="Item description" required></td>
+    <td class="col-hsn"><input type="text" name="hsn[]" placeholder="HSN"></td>
+    <td class="col-unit"><input type="text" name="unit[]" placeholder="Nos"></td>
+    <td class="col-qty r"><input type="number" name="quantity[]" placeholder="0" min="0" step="any" class="qty r"></td>
+    <td class="col-rate r"><input type="number" name="rate[]" placeholder="0.00" min="0" step="any" class="rate r"></td>
+    <td class="col-amt r"><input type="text" class="amt-display r" readonly placeholder="0.00" style="background:#f5f3ef;color:#7a746c;text-align:right;"></td>
+    <td class="col-cgst r"><input type="text" class="cgst-disp r" readonly placeholder="—" style="background:#f5f3ef;color:#7a746c;text-align:right;font-size:0.78rem;"></td>
+    <td class="col-sgst r"><input type="text" class="sgst-disp r" readonly placeholder="—" style="background:#f5f3ef;color:#7a746c;text-align:right;font-size:0.78rem;"></td>
+    <td class="col-del"><button type="button" class="del-btn" onclick="removeRow(this)">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  bindRow(tr);
+  rowCount++;
+}
+
+function removeRow(btn) {
+  const rows = document.querySelectorAll('#items-body tr');
+  if (rows.length > 1) btn.closest('tr').remove();
+}
+
+function bindRow(tr) {
+  const qty  = tr.querySelector('.qty');
+  const rate = tr.querySelector('.rate');
+  const amt  = tr.querySelector('.amt-display');
+  const cgstD = tr.querySelector('.cgst-disp');
+  const sgstD = tr.querySelector('.sgst-disp');
+
+  function calc() {
+    const q = parseFloat(qty.value) || 0;
+    const r = parseFloat(rate.value) || 0;
+    const a = q * r;
+    const cgstPct = parseFloat(document.getElementById('cgst-rate').value) || 0;
+    const sgstPct = parseFloat(document.getElementById('sgst-rate').value) || 0;
+    amt.value   = a.toFixed(2);
+    cgstD.value = cgstPct ? (a * cgstPct / 100).toFixed(2) : '—';
+    sgstD.value = sgstPct ? (a * sgstPct / 100).toFixed(2) : '—';
+  }
+
+  qty.addEventListener('input', calc);
+  rate.addEventListener('input', calc);
+}
+
+// Recalc all rows when tax rates change
+['cgst-rate','sgst-rate'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    document.querySelectorAll('#items-body tr').forEach(tr => {
+      const qty  = tr.querySelector('.qty');
+      const rate = tr.querySelector('.rate');
+      const amt  = tr.querySelector('.amt-display');
+      const cgstD = tr.querySelector('.cgst-disp');
+      const sgstD = tr.querySelector('.sgst-disp');
+      const q = parseFloat(qty.value) || 0;
+      const r = parseFloat(rate.value) || 0;
+      const a = q * r;
+      const cgstPct = parseFloat(document.getElementById('cgst-rate').value) || 0;
+      const sgstPct = parseFloat(document.getElementById('sgst-rate').value) || 0;
+      amt.value   = a.toFixed(2);
+      cgstD.value = cgstPct ? (a * cgstPct / 100).toFixed(2) : '—';
+      sgstD.value = sgstPct ? (a * sgstPct / 100).toFixed(2) : '—';
+    });
+  });
+});
+
+// Logo preview
+document.getElementById('logo-input').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('logo-preview');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.querySelector('#upload-zone .uz-icon').style.display = 'none';
+    document.querySelector('#upload-zone p').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+// Start with 3 rows
+addRow(); addRow(); addRow();
+</script>
+</body>
+</html>
